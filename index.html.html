@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Liquidación Laboral - El Salvador</title>
+  <style>
+    :root { --primary: #1e3a8a; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --border: #cbd5e1; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; }
+    .container { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: var(--primary); margin-top: 0; }
+    .section-title { border-bottom: 2px solid var(--primary); padding-bottom: 5px; margin-bottom: 15px; font-size: 1.1rem; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box; }
+    .radio-group { display: flex; gap: 10px; margin-top: 5px; }
+    .radio-group label { font-weight: normal; cursor: pointer; }
+    button { width: 100%; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #1d4ed8; }
+    .result-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px border-dash var(--border); font-size: 0.95rem; }
+    .result-total { display: flex; justify-content: space-between; padding: 12px 0; border-top: 2px solid var(--primary); font-size: 1.2rem; font-weight: bold; color: var(--primary); margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div style="text-align: center; margin-bottom: 20px;">
+    <h1>Calculadora de Liquidación Laboral</h1>
+    <p>Según el Código de Trabajo de El Salvador</p>
+  </div>
+
+  <div class="container">
+    <!-- Formulario de Entrada -->
+    <div class="card">
+      <form id="calcForm">
+        <div class="section-title">1. Datos Financieros y Antigüedad</div>
+        <div class="field">
+          <label for="salario">Salario Mensual Nominal (USD):</label>
+          <input type="number" id="salario" step="0.01" value="600.00" required>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <div class="field" style="flex: 1;">
+            <label for="anios">Años Laborados:</label>
+            <input type="number" id="anios" min="0" value="2" required>
+          </div>
+          <div class="field" style="flex: 1;">
+            <label for="meses">Meses Laborados (0-11):</label>
+            <input type="number" id="meses" min="0" max="11" value="6" required>
+          </div>
+        </div>
+
+        <div class="section-title">2. Causa de Finalización</div>
+        <div class="field">
+          <div class="radio-group">
+            <label><input type="radio" name="causa" value="despido" checked> Despido Injustificado</label>
+            <label><input type="radio" name="causa" value="renuncia"> Renuncia Voluntaria</label>
+          </div>
+        </div>
+
+        <div class="section-title">3. Jornadas Especiales y Asuetos</div>
+        <div style="display: flex; gap: 10px;">
+          <div class="field" style="flex: 1;">
+            <label for="heDiurnas">Horas Extra Diurnas:</label>
+            <input type="number" id="heDiurnas" min="0" value="0">
+          </div>
+          <div class="field" style="flex: 1;">
+            <label for="heNocturnas">Horas Extra Nocturnas:</label>
+            <input type="number" id="heNocturnas" min="0" value="0">
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <div class="field" style="flex: 1;">
+            <label for="asuetos">Días Asueto Laborados:</label>
+            <input type="number" id="asuetos" min="0" value="0">
+          </div>
+          <div class="field" style="flex: 1;">
+            <label for="descansos">Días Descanso Laborados:</label>
+            <input type="number" id="descansos" min="0" value="0">
+          </div>
+        </div>
+
+        <button type="button" onclick="calcular()">Calcular Liquidación</button>
+      </form>
+    </div>
+
+    <!-- Panel de Resultados -->
+    <div class="card">
+      <div class="section-title">Desglose de Resultados</div>
+      <div class="result-row"><span>Vacación Proporcional:</span> <strong id="resVacacion">$0.00</strong></div>
+      <div class="result-row"><span>Aguinaldo Proporcional:</span> <strong id="resAguinaldo">$0.00</strong></div>
+      <div class="result-row"><span>Indemnización / Compensación:</span> <strong id="resIndemnizacion">$0.00</strong></div>
+      <div class="result-row"><span>Subtotal Horas Extra Diurnas:</span> <strong id="resHED">$0.00</strong></div>
+      <div class="result-row"><span>Subtotal Horas Extra Nocturnas:</span> <strong id="resHEN">$0.00</strong></div>
+      <div class="result-row"><span>Días Asueto Laborados:</span> <strong id="resAsuetos">$0.00</strong></div>
+      <div class="result-row"><span>Días Descanso Laborados:</span> <strong id="resDescansos">$0.00</strong></div>
+      <div class="result-total"><span>TOTAL A RECIBIR:</span> <span id="resTotal">$0.00</span></div>
+    </div>
+  </div>
+
+  <script>
+    function calcular() {
+      const salario = parseFloat(document.getElementById('salario').value) || 0;
+      const anios = parseInt(document.getElementById('anios').value) || 0;
+      const meses = parseInt(document.getElementById('meses').value) || 0;
+      const causa = document.querySelector('input[name="causa"]:checked').value;
+      const heDiurnas = parseFloat(document.getElementById('heDiurnas').value) || 0;
+      const heNocturnas = parseFloat(document.getElementById('heNocturnas').value) || 0;
+      const asuetos = parseFloat(document.getElementById('asuetos').value) || 0;
+      const descansos = parseFloat(document.getElementById('descansos').value) || 0;
+
+      const salarioDiario = salario / 30;
+      const horaOrdinaria = salarioDiario / 8;
+      const tiempoTotalAnios = anios + (meses / 12);
+
+      // 1. Vacación Proporcional
+      const vacacionBase = 15 * salarioDiario * 1.30;
+      const vacacionProp = (meses / 12) * vacacionBase;
+
+      // 2. Aguinaldo Proporcional
+      let diasAguinaldo = 15;
+      if (anios >= 3 && anios < 10) diasAguinaldo = 19;
+      if (anios >= 10) diasAguinaldo = 21;
+      const aguinaldoProp = (meses / 12) * (diasAguinaldo * salarioDiario);
+
+      // 3. Indemnización / Compensación
+      let indemnizacion = 0;
+      const salarioMinimo = 365.00; // Referencia comercio/servicios
+      if (causa === 'despido') {
+        const capSalarioDiario = Math.min(salarioDiario, (4 * salarioMinimo) / 30);
+        indemnizacion = tiempoTotalAnios * (30 * capSalarioDiario);
+      } else if (causa === 'renuncia' && anios >= 2) {
+        const capSalarioDiario = Math.min(salarioDiario, (2 * salarioMinimo) / 30);
+        indemnizacion = tiempoTotalAnios * (15 * capSalarioDiario);
+      }
+
+      // 4. Recargos y Jornadas Especiales
+      const subHED = heDiurnas * (horaOrdinaria * 2);
+      const subHEN = heNocturnas * (horaOrdinaria * 2.25);
+      const subAsuetos = asuetos * (salarioDiario * 2);
+      const subDescansos = descansos * (salarioDiario * 2);
+
+      // Total
+      const total = vacacionProp + aguinaldoProp + indemnizacion + subHED + subHEN + subAsuetos + subDescansos;
+
+      // Render
+      const fmt = (num) => '$' + num.toFixed(2);
+      document.getElementById('resVacacion').innerText = fmt(vacacionProp);
+      document.getElementById('resAguinaldo').innerText = fmt(aguinaldoProp);
+      document.getElementById('resIndemnizacion').innerText = fmt(indemnizacion);
+      document.getElementById('resHED').innerText = fmt(subHED);
+      document.getElementById('resHEN').innerText = fmt(subHEN);
+      document.getElementById('resAsuetos').innerText = fmt(subAsuetos);
+      document.getElementById('resDescansos').innerText = fmt(subDescansos);
+      document.getElementById('resTotal').innerText = fmt(total);
+    }
+    calcular();
+  </script>
+</body>
+</html>
